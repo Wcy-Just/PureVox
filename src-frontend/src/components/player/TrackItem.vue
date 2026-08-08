@@ -8,6 +8,7 @@ import CoverImage from '@/components/ui/CoverImage.vue';
 import { isFavorite, toggleFavorite } from '@/stores/favorites';
 import { addToQueue } from '@/stores/player';
 import { showContextMenu, type ContextMenuItem } from '@/stores/contextMenu';
+import { createPlayGesture } from '@/stores/playPrefs';
 
 interface TrackLike {
   id?: string;
@@ -31,6 +32,20 @@ const emit = defineEmits<{
   (e: 'play', id: string): void;
   (e: 'add-to-queue', track: TrackLike): void;
 }>();
+
+const gesture = createPlayGesture();
+
+function onRowClick() {
+  if (gesture.shouldPlayOnClick()) {
+    emit('play', props.track.id ?? props.track.bvid ?? '');
+  }
+}
+
+function onRowDblClick() {
+  if (gesture.shouldPlayOnDblClick()) {
+    emit('play', props.track.id ?? props.track.bvid ?? '');
+  }
+}
 
 function onContextMenu(e: MouseEvent) {
   const items: ContextMenuItem[] = [
@@ -74,7 +89,8 @@ function onContextMenu(e: MouseEvent) {
     :class="active
       ? 'bg-[rgba(var(--accent-primary-rgb),0.15)] text-[var(--text-primary)]'
       : 'hover:bg-white/5 text-[var(--text-secondary)]'"
-    @dblclick="$emit('play', track.id ?? track.bvid ?? '')"
+    @click="onRowClick"
+    @dblclick="onRowDblClick"
     @contextmenu="onContextMenu"
   >
     <!-- 序号 / 播放指示 -->

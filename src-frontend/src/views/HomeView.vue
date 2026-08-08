@@ -13,6 +13,7 @@ import { useUserPlaylists, isSaved, toggleSavePlaylist } from '@/stores/playlist
 import { playerState, setQueue, playTrack } from '@/stores/player';
 import { resolveVideoUrl, type SongItem } from '@/api/bilibili';
 import { loadLlmConfig } from '@/stores/settings';
+import { playPrefs, createPlayGesture } from '@/stores/playPrefs';
 import { formatTime } from '@/data/mock';
 
 const router = useRouter();
@@ -59,6 +60,20 @@ async function playRecent(song: SongItem, index: number) {
     await playTrack(song, url);
   } catch (e) {
     console.error('播放失败:', e);
+  }
+}
+
+const recentGesture = createPlayGesture();
+
+function onRecentClick(track: SongItem, idx: number) {
+  if (recentGesture.shouldPlayOnClick()) {
+    playRecent(track, idx);
+  }
+}
+
+function onRecentDblClick(track: SongItem, idx: number) {
+  if (recentGesture.shouldPlayOnDblClick()) {
+    playRecent(track, idx);
   }
 }
 
@@ -192,8 +207,9 @@ const activePlaylistId = computed(() => {
           v-for="(track, idx) in recent"
           :key="track.bvid"
           class="group flex items-center gap-4 p-3 rounded-xl glass-l1 glass-hover cursor-pointer"
-          title="双击播放"
-          @dblclick="playRecent(track, idx)"
+          :title="playPrefs.playMode === 'single' ? '单击播放' : '双击播放'"
+          @click="onRecentClick(track, idx)"
+          @dblclick="onRecentDblClick(track, idx)"
         >
           <span class="w-5 text-center font-mono text-xs text-[var(--text-muted)]">{{ (idx + 1).toString().padStart(2, '0') }}</span>
           <div class="w-11 h-11 rounded-lg overflow-hidden ring-1 ring-white/10 flex-none">

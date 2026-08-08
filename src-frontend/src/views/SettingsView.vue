@@ -7,6 +7,7 @@ import { Palette, Sparkles, Volume2, Search, Check, RotateCcw, Brain, Gauge } fr
 import GlassSelect from '@/components/ui/GlassSelect.vue';
 import GlassCard from '@/components/ui/GlassCard.vue';
 import { loadLlmConfig, saveLlmConfig, getDefaultLlmConfig, type LlmConfig } from '@/stores/settings';
+import { playPrefs, savePlayPrefs } from '@/stores/playPrefs';
 import { loadTheme, saveTheme, applyTheme, DEFAULT_THEME } from '@/stores/theme';
 
 const sections = [
@@ -126,6 +127,10 @@ const playback = reactive({
 });
 
 const devices = ['系统默认', '外接 DAC', '蓝牙耳机'];
+
+watch(() => playPrefs.playMode, () => {
+  savePlayPrefs();
+});
 </script>
 
 <template>
@@ -519,6 +524,22 @@ const devices = ['系统默认', '外接 DAC', '蓝牙耳机'];
         <!-- 播放偏好 -->
         <div v-else :key="'about'" class="space-y-4">
           <GlassCard level="l1" rounded="rounded-2xl" class="p-5 space-y-5">
+            <div class="flex items-center justify-between py-1">
+              <div>
+                <div class="text-sm font-medium">歌曲播放手势</div>
+                <div class="text-xs text-[var(--text-muted)] mt-0.5">单击即播放歌曲，或保留双击播放（默认）</div>
+              </div>
+              <GlassSelect
+                v-model="playPrefs.playMode"
+                :options="[
+                  { value: 'double', label: '双击切换' },
+                  { value: 'single', label: '单击播放' },
+                ]"
+              />
+            </div>
+
+            <div class="h-px bg-white/5"></div>
+
             <label class="block">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm font-medium">默认音量</span>

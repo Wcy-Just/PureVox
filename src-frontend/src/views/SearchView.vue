@@ -18,6 +18,7 @@ import { searchAll } from '@/data/mock';
 import { searchVideos, aiFilterSongs, resolveVideoUrl, BiliApiError, formatCount, type BiliVideo, type SongItem } from '@/api/bilibili';
 import { playTrack, setQueue, addToQueue } from '@/stores/player';
 import { loadLlmConfig, type LlmConfig } from '@/stores/settings';
+import { createPlayGesture } from '@/stores/playPrefs';
 
 const route = useRoute();
 const router = useRouter();
@@ -206,6 +207,20 @@ async function handleSongClick(song: SongItem, index: number) {
     playTrack(song, url);
   } catch (e) {
     console.error('播放失败:', e);
+  }
+}
+
+const songRowGesture = createPlayGesture();
+
+function onSongRowClick(song: SongItem, index: number) {
+  if (songRowGesture.shouldPlayOnClick()) {
+    handleSongClick(song, index);
+  }
+}
+
+function onSongRowDblClick(song: SongItem, index: number) {
+  if (songRowGesture.shouldPlayOnDblClick()) {
+    handleSongClick(song, index);
   }
 }
 
@@ -407,7 +422,8 @@ function formatDurationSeconds(sec: number): string {
                 <tr
                   v-for="(song, idx) in songList"
                   :key="song.id"
-                  @dblclick="handleSongClick(song, idx)"
+                  @click="onSongRowClick(song, idx)"
+                  @dblclick="onSongRowDblClick(song, idx)"
                   class="group text-sm transition-colors duration-swift ease-out-soft hover:bg-white/5 cursor-default"
                 >
                   <td class="px-4 py-3 text-center text-[var(--text-muted)] tabular-nums">
